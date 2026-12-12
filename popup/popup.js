@@ -19,6 +19,13 @@ const settingsButton = document.getElementById("settings");
 let clips = [];
 let settings = { autoMarkRead: true };
 
+function make(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+
 function setStatus(message, ok = false) {
   status.textContent = message;
   status.classList.toggle("ok", ok);
@@ -38,9 +45,8 @@ function formatDate(value) {
 }
 
 function actionButton(text, action, id) {
-  const button = document.createElement("button");
+  const button = make("button", "", text);
   button.type = "button";
-  button.textContent = text;
   button.dataset.action = action;
   button.dataset.id = id;
   return button;
@@ -51,89 +57,56 @@ function render() {
   const mode = filter.value;
 
   const visible = clips.filter((clip) => {
-    if (mode === "unread" && clip.read) {
-      return false;
-    }
-
-    if (mode === "quotes" && clip.type !== "quote") {
-      return false;
-    }
-
-    if (!query) {
-      return true;
-    }
-
+    if (mode === "unread" && clip.read) return false;
+    if (mode === "quotes" && clip.type !== "quote") return false;
+    if (!query) return true;
     return [clip.text, clip.title, clip.url].some((value) =>
       String(value || "").toLowerCase().includes(query)
     );
   });
 
-  list.innerHTML = "";
+  list.replaceChildren();
 
   if (visible.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "empty";
-    empty.textContent = "Записей нет";
-    list.appendChild(empty);
+    list.append(make("li", "empty", "Записей нет"));
     return;
   }
 
   for (const clip of visible) {
-    const item = document.createElement("li");
-    item.className = "clip";
+    const item = make("li", "clip" + (clip.read ? " read" : ""));
+    const top = make("div", "clip-top");
+    top.append(
+      make("span", "badge", clip.type === "quote" ? "Цитата" : "Страница"),
+      make("span", "clip-date", formatDate(clip.createdAt))
+    );
 
-    if (clip.read) {
-      item.classList.add("read");
-    }
-
-    const top = document.createElement("div");
-    top.className = "clip-top";
-
-    const badge = document.createElement("span");
-    badge.className = "badge";
-    badge.textContent = clip.type === "quote" ? "Цитата" : "Страница";
-
-    const date = document.createElement("span");
-    date.className = "clip-date";
-    date.textContent = formatDate(clip.createdAt);
-
-    top.appendChild(badge);
-    top.appendChild(date);
-
-    const link = document.createElement("a");
-    link.className = "clip-title";
+    const link = make(
+      "a",
+      "clip-title",
+      clip.title || (clip.type === "quote" ? clip.text : clip.url)
+    );
     link.href = clip.url;
     link.rel = "noreferrer";
     link.dataset.action = "open";
     link.dataset.id = clip.id;
-    link.textContent =
-      clip.title || (clip.type === "quote" ? clip.text : clip.url);
 
-    item.appendChild(top);
-    item.appendChild(link);
+    item.append(top, link);
 
     if (clip.type === "quote" && clip.text) {
-      const text = document.createElement("p");
-      text.className = "clip-text";
-      text.textContent = clip.text;
-      item.appendChild(text);
+      item.append(make("p", "clip-text", clip.text));
     }
 
-    const source = document.createElement("p");
-    source.className = "clip-source";
-    source.textContent = hostname(clip.url);
-    item.appendChild(source);
+    item.append(make("p", "clip-source", hostname(clip.url)));
 
-    const actions = document.createElement("div");
-    actions.className = "clip-actions";
-    actions.appendChild(
-      actionButton(clip.read ? "Не прочитано" : "Прочитано", "toggle", clip.id)
+    const actions = make("div", "clip-actions");
+    actions.append(
+      actionButton(clip.read ? "Не прочитано" : "Прочитано", "toggle", clip.id),
+      actionButton("Копировать", "copy", clip.id),
+      actionButton("Удалить", "delete", clip.id)
     );
-    actions.appendChild(actionButton("Копировать", "copy", clip.id));
-    actions.appendChild(actionButton("Удалить", "delete", clip.id));
-    item.appendChild(actions);
+    item.append(actions);
 
-    list.appendChild(item);
+    list.append(item);
   }
 }
 
@@ -145,24 +118,16 @@ async function loadClips() {
 
 list.addEventListener("click", async (event) => {
   const target = event.target.closest("[data-action]");
-
-  if (!target) {
-    return;
-  }
+  if (!target) return;
 
   event.preventDefault();
-
   const clip = clips.find((item) => item.id === target.dataset.id);
-
-  if (!clip) {
-    return;
-  }
+  if (!clip) return;
 
   if (target.dataset.action === "open") {
     if (settings.autoMarkRead && !clip.read) {
       await toggleClipRead(clip.id);
     }
-
     await chrome.tabs.create({ url: clip.url });
     window.close();
     return;
@@ -175,8 +140,9 @@ list.addEventListener("click", async (event) => {
   }
 
   if (target.dataset.action === "copy") {
-    const value = clip.type === "quote" ? clip.text : clip.url;
-    await navigator.clipboard.writeText(value);
+    await navigator.clipboard.writeText(
+      clip.type === "quote" ? clip.text : clip.url
+    );
     setStatus("Скопировано", true);
     return;
   }
@@ -225,8 +191,7 @@ exportButton.addEventListener("click", () => {
     type: "application/json",
   });
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
+  const link = make("a");
   link.href = url;
   link.download = "web-clipper-export.json";
   document.body.appendChild(link);
@@ -239,5 +204,4 @@ settingsButton.addEventListener("click", () => {
   chrome.runtime.openOptionsPage();
 });
 
-// загружаем записи при открытии popup
 loadClips();
