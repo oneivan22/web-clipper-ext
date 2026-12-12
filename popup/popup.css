@@ -48,11 +48,11 @@ button:hover {
 .status {
   min-height: 15px;
   margin: 6px 0 0;
-  color: #a00;
+  color: #333;
 }
 
 .status.ok {
-  color: #060;
+  color: #333;
 }
 
 .filters {
@@ -103,8 +103,8 @@ button:hover {
 
 .badge {
   padding: 1px 4px;
-  color: #fff;
-  background: #444;
+  color: #000;
+  background: #eee;
   font-size: 11px;
 }
 
