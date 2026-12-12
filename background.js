@@ -11,7 +11,6 @@ async function updateBadge() {
 
   const clips = await getClips();
   const settings = await getSettings();
-  // считаем непрочитанные записи для бейджа
   const unread = clips.filter((clip) => !clip.read).length;
   const text = unread === 0 ? "" : unread > 99 ? "99+" : String(unread);
 
@@ -31,7 +30,6 @@ async function flashBadge(text, color) {
 }
 
 chrome.runtime.onInstalled.addListener(() => {
-  // при установке меню создаем заново, чтобы не было дублей
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: MENU_SELECTION,
