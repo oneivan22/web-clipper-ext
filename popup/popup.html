@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Clipper</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-row">
+      <h1>Web Clipper</h1>
+      <button type="button" id="save-current">Сохранить текущую вкладку</button>
+    </div>
+    <p id="status" class="status"></p>
+  </header>
+
+  <section class="filters">
+    <input type="search" id="search" placeholder="Поиск по тексту, заголовку, URL">
+    <select id="filter">
+      <option value="all">Все</option>
+      <option value="unread">Непрочитанные</option>
+      <option value="quotes">Только цитаты</option>
+    </select>
+  </section>
+
+  <ul id="clips" class="clips"></ul>
+
+  <footer class="footer">
+    <button type="button" id="clear-read">Очистить прочитанные</button>
+    <button type="button" id="export">Экспорт JSON</button>
+    <button type="button" id="settings">Настройки</button>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
