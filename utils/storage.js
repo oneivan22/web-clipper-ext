@@ -18,6 +18,7 @@ export async function addClip(data) {
   const url = String(data.url || "");
   const text = String(data.text || "");
 
+  // если такая запись уже есть, не добавляем ее
   if (clips.some((clip) => clip.url === url && clip.text === text)) {
     return { added: false, reason: "duplicate" };
   }
@@ -33,6 +34,7 @@ export async function addClip(data) {
     read: false,
   };
 
+  // при превышении лимита старые записи отпадают
   const next = [clip, ...clips];
   const maxItems = Math.max(1, Number(settings.maxItems) || 50);
 

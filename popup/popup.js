@@ -239,4 +239,5 @@ settingsButton.addEventListener("click", () => {
   chrome.runtime.openOptionsPage();
 });
 
+// загружаем записи при открытии popup
 loadClips();
